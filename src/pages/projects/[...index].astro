@@ -1,26 +1,33 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { PROJECTS } from '../../data/projects';
+import ProjectWindow from '../../components/ProjectWindow.astro';
+import { PROJECTS, domainOf } from '../../data/projects';
 import { SHOW_PROJECTS } from '../../data/flags.mjs';
 
-// The page is only built once projects are switched on, so the example
-// entries are never published. A rest param with no value maps to /projects.
+// The page is only built while projects are switched on. A rest param with
+// no value maps to /projects.
 export function getStaticPaths() {
   return SHOW_PROJECTS ? [{ params: { index: undefined } }] : [];
 }
 ---
 
-<Base title="Projects" description="Things Philip Narteh has built.">
-  <div class="wrap-narrow">
+<Base title="Projects" description="Things Philip Narteh has built in his own time.">
+  <div class="wrap">
     <h1 class="page-title">Projects</h1>
-    <p class="page-intro">Things I've built that people actually use.</p>
+    <p class="page-intro">Things I've built in my own time, from a weekly satellite map of Ghana's gold belt to a couple of games.</p>
     <ul class="projects">
       {PROJECTS.map((p) => (
         <li>
-          <h2><a href={p.href}>{p.name}</a></h2>
-          <p class="status">{p.status}</p>
-          <p>{p.what}</p>
-          <p class="impact">{p.impact}</p>
+          <ProjectWindow project={p} sizes="(min-width: 1120px) 610px, (min-width: 900px) 56vw, 100vw" />
+          <div class="text">
+            <h2><a href={p.url}>{p.name}</a></h2>
+            <p class="status">{p.status}</p>
+            <p class="detail">{p.detail}</p>
+            <p class="links">
+              <a href={p.url}>Visit {domainOf(p.url)}</a>
+              {p.source && <a href={p.source}>Source on GitHub</a>}
+            </p>
+          </div>
         </li>
       ))}
     </ul>
@@ -29,10 +36,12 @@ export function getStaticPaths() {
 
 <style>
   .projects { list-style: none; margin: 0; padding: 0; }
-  .projects li { padding: 24px 0; border-top: 1px solid var(--rule); }
-  h2 { margin: 0; font-size: 22px; line-height: 1.3; font-weight: 700; }
+  .projects li { display: grid; gap: 22px; padding: 32px 0 48px; border-top: 1px solid var(--rule); }
+  @media (min-width: 900px) { .projects li { grid-template-columns: 7fr 5fr; gap: 48px; align-items: start; padding: 40px 0 56px; } }
+  h2 { margin: 0; font-size: 26px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em; }
   h2 a { color: var(--ink); }
-  .status { margin: 4px 0 10px; color: var(--muted); font-size: 17px; }
-  .projects p { margin-top: 0; margin-bottom: 8px; max-width: 34em; }
-  .impact { color: var(--muted); }
+  .status { margin: 6px 0 14px; color: var(--muted); font-size: 17px; }
+  .detail { margin: 0 0 12px; max-width: 32em; }
+  .links { margin: 0; display: flex; flex-wrap: wrap; column-gap: 24px; }
+  .links a { display: inline-flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; }
 </style>

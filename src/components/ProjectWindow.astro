@@ -1,0 +1,27 @@
+---
+// A flat window: the project's real address in a bar on top, then a
+// screenshot of the live site. Both theme shots are rendered, and CSS shows
+// the one matching the site's theme. Both are lazy, so the hidden one
+// (display: none) is never downloaded.
+import { Image } from 'astro:assets';
+import { domainOf, type Project } from '../data/projects';
+
+interface Props { project: Project; sizes: string; }
+const { project, sizes } = Astro.props;
+const widths = [480, 800, 1200];
+---
+
+<a class="window" href={project.url} tabindex="-1" aria-hidden="true">
+  <span class="bar">{domainOf(project.url)}</span>
+  <Image class="shot shot-light" src={project.shots.light} alt={project.alt} widths={widths} sizes={sizes} loading="lazy" />
+  <Image class="shot shot-dark" src={project.shots.dark} alt={project.alt} widths={widths} sizes={sizes} loading="lazy" />
+</a>
+
+<style>
+  .window { display: block; background: var(--plate); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; color: var(--muted); text-decoration: none; }
+  .bar { display: block; height: 40px; line-height: 40px; padding: 0 14px; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-bottom: 1px solid var(--rule); }
+  .window :global(.shot) { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
+  .window :global(.shot-dark) { display: none; }
+  :root[data-theme="dark"] .window :global(.shot-light) { display: none; }
+  :root[data-theme="dark"] .window :global(.shot-dark) { display: block; }
+</style>
