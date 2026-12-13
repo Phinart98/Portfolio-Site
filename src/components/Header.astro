@@ -29,7 +29,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
   const header = document.querySelector<HTMLElement>('header.top');
   const btn = header?.querySelector<HTMLButtonElement>('.menu-btn');
   const scrim = document.querySelector<HTMLElement>('.scrim');
-  const small = matchMedia('(max-width: 719px)');
+  const small = matchMedia('(max-width: 759px)');
   if (header && btn && scrim) {
     const isOpen = () => btn.getAttribute('aria-expanded') === 'true';
     const set = (open: boolean) => {
@@ -55,22 +55,23 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
 </script>
 
 <style>
-  .top { position: relative; z-index: 30; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 12px; padding-top: 20px; padding-bottom: 20px; background: var(--paper); }
-  .mark { color: var(--ink); text-decoration: none; font-weight: 700; font-size: 17px; white-space: nowrap; justify-self: start; padding: 10px 0; }
-  .right { display: flex; align-items: center; gap: 4px; }
+  .top { position: relative; z-index: 30; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 12px; padding-top: 10px; padding-bottom: 10px; background: var(--paper); }
+  .mark { color: var(--ink); text-decoration: none; font-family: var(--font-serif); font-size: 1.25rem; white-space: nowrap; justify-self: start; display: inline-flex; align-items: center; min-height: 44px; }
+  .mark:hover { text-decoration: underline; }
+  .right { display: flex; align-items: center; gap: 8px; }
   nav { grid-column: 1 / -1; }
-  ul { display: flex; flex-wrap: wrap; list-style: none; margin: 0; padding: 0; gap: 2px; }
-  ul a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; font-size: 17px; padding: 0 8px; border-radius: 6px; }
-  ul a:hover { background: var(--plate); }
-  ul a[aria-current='page'] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
+  ul { display: flex; flex-wrap: wrap; list-style: none; margin: 0; padding: 0; gap: 0 20px; }
+  ul a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; color: var(--ink); text-decoration: none; }
+  ul a:hover { text-decoration: underline; }
+  ul a[aria-current='page'] { text-decoration: underline; text-decoration-thickness: 2px; }
   /* Shown only when JS runs (the head script adds .js before paint). */
-  .menu-btn { display: none; min-height: 44px; padding: 0 16px; border: 1.5px solid var(--rule); border-radius: 22px; background: none; color: var(--ink); font: inherit; font-size: 17px; cursor: pointer; }
+  .menu-btn { display: none; min-height: 44px; padding: 0 16px; border: 1.5px solid var(--rule); border-radius: 999px; background: none; color: var(--ink); font: inherit; cursor: pointer; }
   .menu-btn[aria-expanded='true'] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 
   .scrim { display: none; }
 
-  /* Small screens with JS: the list is a solid panel that drops over the page. */
-  @media (max-width: 719px) {
+  /* Phones with JS: the list is a solid panel that drops over the page. */
+  @media (max-width: 759px) {
     :global(.js) .menu-btn { display: inline-flex; align-items: center; }
     :global(.js) .top nav {
       position: absolute; top: 100%; left: 0; right: 0;
@@ -86,11 +87,11 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
     :global(.js) .top ul { flex-direction: column; gap: 0; border-top: 1px solid var(--rule); }
     :global(.js) .top li { border-bottom: 1px solid var(--rule); }
     :global(.js) .top li:last-child { border-bottom: 0; }
-    :global(.js) .top ul a { display: flex; min-height: 56px; padding: 0 4px; font-size: 20px; border-radius: 0; }
+    :global(.js) .top ul a { display: flex; min-height: 56px; font-family: var(--font-serif); font-size: 1.375rem; }
 
     .scrim {
       display: block; position: fixed; inset: 0; z-index: 20;
-      background: rgb(20 26 51 / 0.45);
+      background: rgb(18 26 43 / 0.45);
       visibility: hidden; opacity: 0;
       transition: opacity 150ms cubic-bezier(0.4, 0, 1, 1), visibility 0s linear 150ms;
     }
@@ -98,14 +99,14 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
     :global(:root[data-theme='dark']) .scrim { background: rgb(0 0 0 / 0.6); }
   }
 
-  @media (max-width: 719px) and (prefers-reduced-motion: reduce) {
+  @media (max-width: 759px) and (prefers-reduced-motion: reduce) {
     :global(.js) .top nav, :global(.js) .top.open nav { transform: none; }
   }
 
-  /* Wider screens: links sit inline next to the theme toggle. */
-  @media (min-width: 720px) {
-    .top { grid-template-columns: auto 1fr auto; }
-    nav { grid-column: 2; grid-row: 1; justify-self: end; }
+  /* Wider screens: links sit inline before the theme toggle. */
+  @media (min-width: 760px) {
+    .top { grid-template-columns: auto 1fr auto; padding-top: 14px; padding-bottom: 14px; }
+    nav { grid-column: 2; grid-row: 1; justify-self: end; margin-right: 12px; }
     .right { grid-column: 3; }
     .menu-btn { display: none; }
   }

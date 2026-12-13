@@ -19,7 +19,7 @@ const { images } = Astro.props;
           data-pswp-height={img.src.height}
           aria-label={`${img.alt || 'Photo'}, open photo ${i + 1} of ${images.length}`}
         >
-          <Image src={img.src} alt={img.alt} widths={[360, 540, 720]} sizes="(min-width: 760px) 350px, (min-width: 560px) 50vw, 100vw" />
+          <Image src={img.src} alt={img.alt} widths={[360, 540, 720]} sizes="(min-width: 1040px) 310px, (min-width: 760px) 31vw, 82vw" />
         </a>
       </li>
     ))}
@@ -60,25 +60,30 @@ const { images } = Astro.props;
 </script>
 
 <style>
-  .gallery { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-  @media (min-width: 560px) { .gallery { grid-template-columns: 1fr 1fr; } }
+  /* Phones: one strip that scrolls sideways, each photo snapping into place
+     with the next one peeking in. From 760px: a three-column grid. */
+  .gallery { list-style: none; margin: 0 -20px; padding: 0 20px 8px; display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 20px; }
+  .gallery li { flex: 0 0 82%; scroll-snap-align: start; }
+  @media (min-width: 760px) {
+    .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; overflow: visible; }
+  }
   .gallery a { display: block; border-radius: 6px; }
   .gallery :global(img) { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 6px; }
 
   /* PhotoSwipe adds its viewer at the end of <body>, so these are global. The
      viewer is always dark, whatever the site theme, so photos read well. */
   :global(.pswp) {
-    --pswp-bg: #0E0D0C;
-    --pswp-placeholder-bg: #1E1C1A;
-    --pswp-icon-color: #F1EEE8;
-    --pswp-icon-color-secondary: #0E0D0C;
-    --pswp-icon-stroke-color: #0E0D0C;
-    --pswp-error-text-color: #F1EEE8;
+    --pswp-bg: #111317;
+    --pswp-placeholder-bg: #1D1A16;
+    --pswp-icon-color: #ECEDEF;
+    --pswp-icon-color-secondary: #111317;
+    --pswp-icon-stroke-color: #111317;
+    --pswp-error-text-color: #ECEDEF;
     font-family: var(--font-sans);
   }
   /* A flat band keeps the counter and buttons readable over a zoomed-in photo. */
-  :global(.pswp__top-bar) { background: rgb(14 13 12 / 0.88); }
+  :global(.pswp__top-bar) { background: rgb(17 19 23 / 0.88); }
   :global(.pswp__counter) { font-size: 17px; text-shadow: none; opacity: 1; }
   :global(.pswp__button) { opacity: 1; }
-  :global(.pswp__button:focus-visible) { outline: 3px solid #F0C674; outline-offset: -3px; border-radius: 6px; }
+  :global(.pswp__button:focus-visible) { outline: 3px solid #F5B964; outline-offset: -3px; border-radius: 6px; }
 </style>

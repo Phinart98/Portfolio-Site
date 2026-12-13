@@ -3,8 +3,8 @@
 // Choices are remembered per browser, and the page reads fine without them.
 ---
 
-<details class="reading">
-  <summary>Reading settings</summary>
+<details class="reading disclosure">
+  <summary class="band-pill">Reading settings</summary>
   <div class="panel">
     <fieldset>
       <legend>Text size</legend>
@@ -19,8 +19,8 @@
     </fieldset>
     <fieldset>
       <legend>Typeface</legend>
-      <label class="pill"><input type="radio" name="rs-font" value="hanken" checked /><span>Hanken Grotesk</span></label>
-      <label class="pill"><input type="radio" name="rs-font" value="atkinson" /><span>Atkinson Hyperlegible</span></label>
+      <label class="pill"><input type="radio" name="rs-font" value="atkinson" checked /><span>Atkinson Hyperlegible</span></label>
+      <label class="pill"><input type="radio" name="rs-font" value="system" /><span>Your device's font</span></label>
     </fieldset>
   </div>
 </details>
@@ -29,8 +29,10 @@
   const KEY = 'reading-settings';
   const panel = document.querySelector('.reading');
   type Prefs = { size: string; spacing: string; font: string };
-  let prefs: Prefs = { size: 'm', spacing: 'normal', font: 'hanken' };
+  let prefs: Prefs = { size: 'm', spacing: 'normal', font: 'atkinson' };
   try { prefs = { ...prefs, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
+  // Hanken Grotesk was the old default; anything unknown goes back to the default.
+  if (prefs.font !== 'system') prefs.font = 'atkinson';
 
   // The head script in Base.astro applies saved prefs before paint; this keeps
   // <html> in step as the reader changes them.
@@ -54,12 +56,10 @@
 </script>
 
 <style>
-  .reading { margin: 20px 0 36px; font-size: 17px; }
-  summary { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1.5px solid var(--rule); cursor: pointer; list-style: none; }
-  summary::-webkit-details-marker { display: none; }
-  summary::after { content: ''; width: 8px; height: 8px; margin-left: 10px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); }
-  .reading[open] summary::after { transform: translateY(2px) rotate(-135deg); }
-  .panel { margin-top: 12px; padding: 16px 18px; background: var(--plate); border-radius: 6px; display: grid; gap: 14px; }
+  /* It sits in the post's page band: the button is a band pill, and the
+     panel keeps the page's own colours. */
+  .reading { margin: 20px 0 0; font-size: 1rem; }
+  .panel { color: var(--ink); margin-top: 12px; padding: 16px 18px; background: var(--plate); border-radius: 6px; display: grid; gap: 14px; }
   fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   legend { float: left; width: 100%; margin-bottom: 4px; padding: 0; font-weight: 700; }
 </style>

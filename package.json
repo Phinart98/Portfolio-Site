@@ -12,7 +12,7 @@
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.0",
     "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.0",
-    "@fontsource-variable/hanken-grotesk": "^5.2.0",
+    "@fontsource/young-serif": "^5.3.1",
     "@tailwindcss/vite": "^4.2.1",
     "astro": "^5.17.1",
     "photoswipe": "^5.4.4",

@@ -1,0 +1,49 @@
+---
+// A list of rows: "when" line, serif title, text, and an optional picture on
+// the right. Used by the home page sections and the inner pages. The large
+// size leads with the picture: full width above the text on phones, a wide
+// picture beside it from 760px (the talks page).
+import { Image } from 'astro:assets';
+import type { Row } from '../data/rows';
+import { linkify } from '../utils/format';
+
+interface Props { rows: Row[]; headingLevel?: 'h2' | 'h3'; size?: 'small' | 'large'; }
+const { rows, headingLevel = 'h3', size = 'small' } = Astro.props;
+const H = headingLevel;
+const large = size === 'large';
+const widths = large ? [400, 720, 1040] : [176, 400];
+const sizes = large ? '(min-width: 760px) 400px, 100vw' : '(min-width: 760px) 200px, 88px';
+---
+
+<ul class:list={['rows', large && 'rows-large']}>
+  {rows.map((r) => (
+    <li class={r.pic ? 'has-pic' : undefined}>
+      <div>
+        <p class="when">{r.when}</p>
+        <H class="title">{r.href ? <a href={r.href}>{r.title}</a> : r.title}</H>
+        {r.text && <p class="text" set:html={linkify(r.text)} />}
+      </div>
+      {r.pic && (
+        <Fragment>
+          <Image class:list={['pic', r.pic.dark && 'pic-light', r.pic.fit === 'contain' && 'pic-contain']} src={r.pic.src} alt={r.pic.alt} widths={widths} sizes={sizes} loading="lazy" />
+          {r.pic.dark && <Image class="pic pic-dark" src={r.pic.dark} alt={r.pic.alt} widths={widths} sizes={sizes} loading="lazy" />}
+        </Fragment>
+      )}
+    </li>
+  ))}
+</ul>
+
+<style>
+  /* Large rows: the picture comes first. */
+  .rows-large > li.has-pic { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 28px 0; }
+  .rows-large > li > :global(.pic) { order: -1; width: 100%; height: auto; aspect-ratio: 3 / 2; object-position: center; }
+  .rows-large :global(.title) { font-size: clamp(1.5rem, 4.6vw, 2rem); line-height: 1.15; }
+  @media (min-width: 760px) {
+    .rows-large > li.has-pic { grid-template-columns: 400px minmax(0, 1fr); gap: 40px; padding: 36px 0; }
+  }
+  .pic-contain { object-fit: contain; padding: 8px; }
+  /* Both theme pictures are lazy, so the hidden one (display: none) is never downloaded. */
+  .pic-dark { display: none; }
+  :global(:root[data-theme='dark']) .pic-light { display: none; }
+  :global(:root[data-theme='dark']) .pic-dark { display: block; }
+</style>

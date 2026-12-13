@@ -19,8 +19,10 @@
 
 ## Code Style
 - **Components**: `.astro` files with scoped `<style>`, PascalCase names. Client scripts only where needed (theme toggle, menu, reading settings, photo viewer), and the page must work without them.
-- **Styling**: design tokens as CSS variables in `src/styles/global.css` (light and dark "night paper"), plus shared classes (`.wrap`, `.rows`, `.page-title`, `.cta`, `.prose`). Reuse them before writing new styles.
-- **Type**: Hanken Grotesk for everything; Atkinson Hyperlegible Next only through the reading settings.
+- **Styling**: design tokens as CSS variables in `src/styles/global.css` (warm paper with a marigold band in light, warm charcoal in dark), plus shared classes (`.wrap`, `.rows`, `.list`, `.tap`, `.disclosure`, `.band-pills`, `.prose`). Every list on the site is a `.rows` list rendered by `components/Rows.astro` from `Row` data (`src/data/rows.ts`). Reuse them before writing new styles.
+- **Home page**: the note, then "What brings you here?" in the marigold band. With JS one choice shows at a time, "Hiring, or working with me" to begin with (marked in the HTML, so there is no flash). A link to `/#talks` opens on that choice. Without JS every section shows. The choices are listed in `src/data/desk.ts`, so a new one (books, podcasts...) is one entry with its own `rows`.
+- **Switchers and bands**: `src/scripts/switcher.ts` runs every pill switcher (home and /projects): a sliding dark pill, then the old part fades out and the new one rises in, instant under reduced motion. Every inner page opens with `components/PageBand.astro` (dark serif h1 on marigold). Shared styles: `.band`, `.band-pill`, `.choices` in `global.css`.
+- **Type**: Young Serif (one weight, 400) for headings and the name; Atkinson Hyperlegible Next for everything else. The reading settings offer the device font instead.
 - **Design rules**: no gradients, no left-accent cards, no card grids with shadows. Solid fills, strong contrast, and both themes.
 - **Accessibility**: text at least 16px, contrast at least 4.5:1, one `<h1>` per page, visible focus, 44px touch targets, and `prefers-reduced-motion` respected.
 - **Dark Mode**: `data-theme` on `<html>`, set before paint from localStorage or the system preference.

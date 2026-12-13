@@ -1,10 +1,23 @@
 ---
 import Base from '../layouts/Base.astro';
+import PageBand from '../components/PageBand.astro';
+import { DESK_CHOICES } from '../data/desk';
 ---
+<!-- The home page's question again, as links into its choices. -->
 
 <Base title="Page not found" noindex>
-  <div class="wrap-narrow">
-    <h1 class="page-title">This page doesn't exist</h1>
-    <p class="page-intro">The link may be old or mistyped. You can go to the <a href="/">home page</a> or browse my <a href="/blog">writing</a>.</p>
-  </div>
+  <PageBand title="This page doesn't exist" intro="The link may be old or mistyped. Here's where you might have been going.">
+    <nav class="ways" aria-labelledby="ways-h">
+      <h2 id="ways-h">What brings you here?</h2>
+      <ul class="band-pills">
+        {DESK_CHOICES.map((c) => <li><a class="band-pill" href={`/#${c.id}`}>{c.label}</a></li>)}
+        <li><a class="band-pill" href="/blog">Reading my writing</a></li>
+      </ul>
+    </nav>
+  </PageBand>
 </Base>
+
+<style>
+  .ways { margin-top: 32px; }
+  h2 { font-size: 1.375rem; line-height: 1.3; margin: 0 0 10px; }
+</style>

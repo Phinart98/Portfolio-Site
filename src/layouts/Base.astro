@@ -32,7 +32,7 @@ const ogImage = new URL(image, SITE.url).href;
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="alternate" type="application/rss+xml" title={`${SITE.name}'s writing`} href="/rss.xml" />
-    <meta name="theme-color" content="#FAFAF7" />
+    <meta name="theme-color" content="#FBF8F3" />
     <meta property="og:type" content={type} />
     <meta property="og:url" content={canonical} />
     <meta property="og:title" content={fullTitle} />
@@ -43,7 +43,8 @@ const ogImage = new URL(image, SITE.url).href;
 
     <!-- Runs before first paint so nothing jumps once the page shows: the theme
          (and the browser bar colour), saved reading settings, and a "js" class
-         that lets the menu render in its final state. -->
+         that lets the menu and the "What brings you here?" choices render in
+         their final state. -->
     <script is:inline>
       (() => {
         const root = document.documentElement;
@@ -52,7 +53,7 @@ const ogImage = new URL(image, SITE.url).href;
         const saved = () => { try { return localStorage.getItem('theme'); } catch { return null; } };
         const apply = (t) => {
           root.dataset.theme = t;
-          document.querySelector('meta[name="theme-color"]').content = t === 'dark' ? '#1A1917' : '#FAFAF7';
+          document.querySelector('meta[name="theme-color"]').content = t === 'dark' ? '#1D1A16' : '#FBF8F3';
         };
         const t = saved();
         apply(t === 'light' || t === 'dark' ? t : dark.matches ? 'dark' : 'light');

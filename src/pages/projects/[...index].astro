@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import PageBand from '../../components/PageBand.astro';
 import ProjectWindow from '../../components/ProjectWindow.astro';
 import { PROJECTS, domainOf } from '../../data/projects';
 import { SHOW_PROJECTS } from '../../data/flags.mjs';
@@ -9,39 +10,66 @@ import { SHOW_PROJECTS } from '../../data/flags.mjs';
 export function getStaticPaths() {
   return SHOW_PROJECTS ? [{ params: { index: undefined } }] : [];
 }
+
+const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const projects = PROJECTS.map((p) => ({ ...p, id: slug(p.name) }));
 ---
 
 <Base title="Projects" description="Things Philip Narteh has built in his own time.">
-  <div class="wrap">
-    <h1 class="page-title">Projects</h1>
-    <p class="page-intro">Things I've built in my own time, from a weekly satellite map of Ghana's gold belt to a couple of games.</p>
-    <ul class="projects">
-      {PROJECTS.map((p) => (
-        <li>
-          <ProjectWindow project={p} sizes="(min-width: 1120px) 610px, (min-width: 900px) 56vw, 100vw" />
-          <div class="text">
-            <h2><a href={p.url}>{p.name}</a></h2>
+  <!-- With JS, one project shows at a time, the first to begin with, picked
+       with the buttons in the band (src/scripts/switcher.ts, as on the home
+       page). Without JS they're all shown, one after another. -->
+  <div class="pick" data-switcher="project-parts" data-hash>
+    <PageBand title="Projects" intro="Things I've built in my own time, from a weekly satellite map of Ghana's gold belt to a couple of games.">
+      <div class="choices" role="group" aria-label="Choose a project">
+        {projects.map((p, i) => (
+          <button type="button" class="band-pill" data-show={p.id} data-announce={`Showing ${p.name}.`} aria-pressed={String(i === 0)} aria-controls={p.id}>{p.name}</button>
+        ))}
+      </div>
+      <p class="sr-only-text" aria-live="polite"></p>
+    </PageBand>
+  </div>
+
+  <div class="wrap" id="project-parts">
+    {projects.map((p, i) => (
+      <section class="project" id={p.id} data-part={p.id} data-on={i === 0 ? '' : undefined} aria-labelledby={`${p.id}-h`}>
+        <ProjectWindow project={p} sizes="(min-width: 1040px) 960px, 100vw" />
+        <div class="text">
+          <div>
             <p class="status">{p.status}</p>
+            <h2 id={`${p.id}-h`}><a href={p.url}>{p.name}</a></h2>
+          </div>
+          <div>
             <p class="detail">{p.detail}</p>
             <p class="links">
-              <a href={p.url}>Visit {domainOf(p.url)}</a>
-              {p.source && <a href={p.source}>Source on GitHub</a>}
+              <a class="tap" href={p.url}>Visit {domainOf(p.url)}</a>
+              {p.source && <a class="tap" href={p.source}>Source on GitHub</a>}
             </p>
           </div>
-        </li>
-      ))}
-    </ul>
+        </div>
+      </section>
+    ))}
   </div>
 </Base>
 
+<script>
+  import '../../scripts/switcher';
+</script>
+
 <style>
-  .projects { list-style: none; margin: 0; padding: 0; }
-  .projects li { display: grid; gap: 22px; padding: 32px 0 48px; border-top: 1px solid var(--rule); }
-  @media (min-width: 900px) { .projects li { grid-template-columns: 7fr 5fr; gap: 48px; align-items: start; padding: 40px 0 56px; } }
-  h2 { margin: 0; font-size: 26px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em; }
-  h2 a { color: var(--ink); }
-  .status { margin: 6px 0 14px; color: var(--muted); font-size: 17px; }
-  .detail { margin: 0 0 12px; max-width: 32em; }
+  .pick :global(.choices) { margin-top: 28px; }
+  .project { padding: 32px 0 24px; }
+  .project + .project { border-top: 1px solid var(--rule); }
+  .text { display: grid; gap: 8px; padding-top: 24px; }
+  @media (min-width: 760px) {
+    .pick :global(.choices) { margin-top: 32px; }
+    .project { padding-top: 48px; }
+    .text { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; padding-top: 32px; }
+  }
+  h2 { margin: 2px 0 0; font-size: clamp(2rem, 6vw, 3rem); line-height: 1.1; }
+  h2 a { color: var(--ink); display: inline-block; padding: 6px 0; margin: -6px 0; }
+  .status { margin: 0; color: var(--link); font-weight: 700; font-size: 1rem; }
+  .detail { margin: 0 0 12px; max-width: 34em; font-size: 1.1875rem; }
   .links { margin: 0; display: flex; flex-wrap: wrap; column-gap: 24px; }
-  .links a { display: inline-flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; }
+  .links a { overflow-wrap: anywhere; }
 </style>

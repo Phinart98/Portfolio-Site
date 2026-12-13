@@ -1,6 +1,3 @@
-// Black and white edit of Philip_headshot3.jpeg (the colour original is kept
-// next to it), toned so the photo sits quietly beside the note.
-import heroImage from '../assets/img/Philip_headshot3-bw.jpg';
 import { SHOW_PROJECTS } from './flags.mjs';
 
 export const SITE = {
@@ -11,10 +8,6 @@ export const SITE = {
   url: 'https://www.philipnarteh.me',
   email: 'phinart98@gmail.com',
   gaId: 'G-BCZF1LTT3V',
-  // Swap this for a newer photo whenever there is one; nothing else in the
-  // design depends on which photo it is.
-  heroImage,
-  heroAlt: 'Philip Narteh',
   SHOW_PROJECTS,
 };
 

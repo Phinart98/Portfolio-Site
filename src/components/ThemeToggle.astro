@@ -1,31 +1,34 @@
-<button class="theme" type="button" aria-label="Switch to dark mode">
-  <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-    <circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2" />
-    <path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor" />
-  </svg>
+<!-- A toggle button: pressed means the dark theme is on. The moon shows in
+     light mode and the sun in dark mode, and the hidden text names it. -->
+<button class="theme" type="button" aria-pressed="false">
+  <span class="sr-only-text">Dark theme</span>
+  <svg class="i-moon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z" /></svg>
+  <svg class="i-sun" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor" /><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" /></g></svg>
 </button>
 
 <script>
   const root = document.documentElement;
   const btn = document.querySelector<HTMLButtonElement>('.theme');
-  const label = () => {
-    btn?.setAttribute('aria-label', root.dataset.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
-  };
-  label();
+  const sync = () => btn?.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
+  sync();
   btn?.addEventListener('click', () => {
     const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
     root.dataset.theme = next;
     document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(root).getPropertyValue('--paper').trim());
     try { localStorage.setItem('theme', next); } catch {}
-    label();
   });
+  // The head script follows the system theme until someone picks one.
+  new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 </script>
 
 <style>
   .theme {
     display: inline-flex; align-items: center; justify-content: center;
-    width: 44px; height: 44px; border: 0; border-radius: 6px;
+    width: 44px; height: 44px; padding: 0; border: 1.5px solid var(--rule); border-radius: 50%;
     background: none; color: var(--ink); cursor: pointer;
   }
-  .theme:hover { background: var(--plate); }
+  .theme:hover { border-color: var(--ink); }
+  .i-sun { display: none; }
+  :global(:root[data-theme='dark']) .i-sun { display: block; }
+  :global(:root[data-theme='dark']) .i-moon { display: none; }
 </style>

@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import PageBand from '../../components/PageBand.astro';
 import { getPosts, seriesParts, type PostWithTime } from '../../utils/posts';
 import { SERIES } from '../../data/series';
 import { shortDate, isoDate, partTitle } from '../../utils/format';
@@ -26,40 +27,37 @@ const years = [...new Set(rows.map((r) => rowDate(r).getUTCFullYear()))];
 ---
 
 <Base title="Writing" description="Notes by Philip Narteh on engineering and whatever else he is exploring.">
-  <div class="wrap-narrow">
-    <h1 class="page-title">Writing</h1>
-    <p class="page-intro">Notes on engineering and whatever else I'm exploring.</p>
-
+  <PageBand title="Writing" intro="Notes on engineering and whatever else I'm exploring, newest first." />
+  <div class="wrap">
     {years.map((year) => (
-      <section aria-labelledby={`y-${year}`}>
+      <section class="year-group" aria-labelledby={`y-${year}`}>
         <h2 id={`y-${year}`} class="year">{year}</h2>
-        <ul class="rows posts">
+        <ul class="rows">
           {rows.filter((r) => rowDate(r).getUTCFullYear() === year).map((r) =>
             r.kind === 'post' ? (
               <li>
-                <time class="when" datetime={isoDate(r.post.data.date)}>{shortDate(r.post.data.date)}</time>
                 <div>
-                  <a class="title" href={`/blog/${r.post.id}`}>{r.post.data.title}</a>
+                  <p class="when"><time datetime={isoDate(r.post.data.date)}>{shortDate(r.post.data.date)}</time></p>
+                  <h3 class="title"><a href={`/blog/${r.post.id}`}>{r.post.data.title}</a></h3>
                   <p class="desc">{r.post.data.description}</p>
+                  <p class="len">{r.post.readingTime}</p>
                 </div>
-                <span class="len">{r.post.readingTime}</span>
               </li>
             ) : (
               <li>
-                <span class="when range">
-                  <time datetime={isoDate(r.parts[r.parts.length - 1].data.date)}>{shortDate(r.parts[r.parts.length - 1].data.date)}</time> to <time datetime={isoDate(r.parts[0].data.date)}>{shortDate(r.parts[0].data.date)}</time>
-                </span>
                 <div>
-                  <p class="title series-name">{r.name}</p>
+                  <p class="when range">
+                    <time datetime={isoDate(r.parts[r.parts.length - 1].data.date)}>{shortDate(r.parts[r.parts.length - 1].data.date)}</time> to <time datetime={isoDate(r.parts[0].data.date)}>{shortDate(r.parts[0].data.date)}</time>
+                  </p>
+                  <h3 class="title">{r.name}</h3>
                   <p class="desc">{SERIES[r.name] ?? `A series in ${r.parts.length} parts.`}</p>
-                  <p class="count">{r.parts.length} parts</p>
+                  <p class="len">{r.parts.length} parts, newest first</p>
                   <ol class="parts" reversed>
                     {r.parts.map((p) => (
                       <li><a href={`/blog/${p.id}`}>{partTitle(p.data.title, r.name)}</a> <span class="len">{p.readingTime}</span></li>
                     ))}
                   </ol>
                 </div>
-                <span class="len" />
               </li>
             ),
           )}
@@ -70,14 +68,18 @@ const years = [...new Set(rows.map((r) => rowDate(r).getUTCFullYear()))];
 </Base>
 
 <style>
-  .year { font-size: 22px; font-weight: 700; margin: 48px 0 8px; }
-  @media (min-width: 640px) { .posts > li { grid-template-columns: 7.5em 1fr auto; } }
-  .title { font-weight: 700; font-size: 20px; line-height: 1.35; }
-  .series-name { margin: 0; }
-  .desc { margin: 4px 0 0; color: var(--muted); font-size: 17px; max-width: 36em; }
+  /* Each year is a column of its own from 760px: the year large on the left,
+     staying in view while its rows scroll past. */
+  .year-group { padding-top: 40px; }
+  .year { font-size: clamp(2.2rem, 7vw, 3.6rem); line-height: 1; margin: 0 0 12px; color: var(--link); }
+  @media (min-width: 760px) {
+    .year-group { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 32px; padding-top: 56px; align-items: start; }
+    .year { position: sticky; top: 24px; margin: 0; padding-top: 14px; font-size: clamp(2.6rem, 5vw, 4rem); }
+  }
+  .desc { max-width: 36em; }
+  .len { margin: 4px 0 0; }
   .range time { white-space: nowrap; }
-  .count { margin: 6px 0 0; color: var(--muted); font-size: 16px; }
-  .parts { margin: 8px 0 0; padding-left: 1.3em; list-style: decimal; }
-  .parts li { margin: 6px 0; }
+  .parts { margin: 10px 0 0; padding-left: 1.4em; list-style: decimal; }
+  .parts li { margin: 10px 0; line-height: 1.5; }
   .parts .len { margin-left: 6px; }
 </style>

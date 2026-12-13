@@ -3,7 +3,9 @@ import { Image } from 'astro:assets';
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Gallery from '../../components/Gallery.astro';
+import PageBand from '../../components/PageBand.astro';
 import { fullDate, isoDate } from '../../utils/format';
+import { headerPic } from '../../utils/posts';
 
 export async function getStaticPaths() {
   const talks = await getCollection('talks');
@@ -23,42 +25,44 @@ const gallery = d.gallery.filter((g) => g.src.src !== d.headerImage.src);
 ---
 
 <Base title={d.title} description={d.description} type="article">
-  <article class="wrap-narrow">
-    <h1 class="page-title">{d.title}</h1>
-    <dl class="facts">
-      <div><dt>Event</dt><dd>{d.event}</dd></div>
-      <div><dt>Where</dt><dd>{d.venue}</dd></div>
-      <div><dt>When</dt><dd><time datetime={isoDate(d.date)}>{fullDate(d.date)}</time></dd></div>
-    </dl>
-    {links.length > 0 && (
-      <ul class="links">{links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
-    )}
+  <article>
+    <PageBand title={d.title} size="article">
+      <dl class="facts">
+        <div><dt>Event</dt><dd>{d.event}</dd></div>
+        <div><dt>Where</dt><dd>{d.venue}</dd></div>
+        <div><dt>When</dt><dd><time datetime={isoDate(d.date)}>{fullDate(d.date)}</time></dd></div>
+      </dl>
+      {links.length > 0 && (
+        <ul class="links band-pills">{links.map((l) => <li><a class="band-pill" href={l.href}>{l.label}</a></li>)}</ul>
+      )}
+    </PageBand>
 
-    <Image class="header" src={d.headerImage} alt={d.gallery.find((g) => g.src.src === d.headerImage.src)?.alt ?? ''} widths={[480, 720, 1040]} sizes="(min-width: 760px) 700px, 100vw" loading="eager" />
+    <div class="wrap">
+      <Image class="header" src={d.headerImage} alt={headerPic(talk).alt} widths={[480, 720, 1040, 1440]} sizes="(min-width: 1040px) 960px, 100vw" loading="eager" />
 
-    <div class="prose">
-      <Content />
+      <div class="prose">
+        <Content />
+      </div>
+
+      {gallery.length > 0 && (
+        <section class="photos" aria-labelledby="photos-h">
+          <h2 id="photos-h" class="section-title">Photos</h2>
+          <Gallery images={gallery} />
+        </section>
+      )}
+
+      <p class="back"><a class="tap" href="/talks">All talks</a></p>
     </div>
-
-    {gallery.length > 0 && (
-      <section class="photos" aria-labelledby="photos-h">
-        <h2 id="photos-h" class="section-title">Photos</h2>
-        <Gallery images={gallery} />
-      </section>
-    )}
-
-    <p class="back"><a href="/talks">All talks</a></p>
   </article>
 </Base>
 
 <style>
-  .facts { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 0 0 12px; }
+  .facts { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 20px 0 0; }
   .facts div { display: grid; }
-  .facts dt { color: var(--muted); font-size: 16px; }
+  .facts dt { font-weight: 700; font-size: 1rem; }
   .facts dd { margin: 0; }
-  .links { list-style: none; margin: 0 0 32px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 24px; }
-  .links a { display: inline-block; padding: 8px 0; }
-  .header { width: 100%; border-radius: 6px; margin-bottom: 36px; }
+  .links { margin-top: 22px; }
+  .header { width: 100%; max-height: 640px; object-fit: cover; border-radius: 8px; margin: 32px 0 40px; }
   .photos { margin-top: 56px; }
   .back { margin-top: 56px; }
 </style>
