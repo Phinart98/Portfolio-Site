@@ -42,16 +42,16 @@ const choices = DESK_CHOICES.map((c) => ({ ...c, rows: c.rows ?? filled[c.id] ??
     </section>
   </div>
 
-  <!-- With JS, one choice shows at a time, and "Hiring, or working with me"
-       is chosen to begin with (marked here, so there's no flash). A link like
-       /#talks opens on that choice. Without JS, every section shows, newest
-       first. The behaviour is src/scripts/switcher.ts. -->
+  <!-- With JS, nothing is chosen to begin with: the visitor picks, and then
+       one choice shows at a time. A link like /#talks opens on that choice.
+       Without JS, every section shows, newest first. The behaviour is
+       src/scripts/switcher.ts. -->
   <section class="desk band" aria-labelledby="desk-h" data-switcher="desk-parts" data-hash>
     <div class="wrap">
       <h2 id="desk-h">What brings you here?</h2>
       <div class="choices" role="group" aria-labelledby="desk-h">
-        {choices.map((c, i) => (
-          <button type="button" class="band-pill" data-show={c.id} data-announce={c.announce} aria-pressed={String(i === 0)} aria-controls={c.id}>{c.label}</button>
+        {choices.map((c) => (
+          <button type="button" class="band-pill" data-show={c.id} data-announce={c.announce} aria-pressed="false" aria-controls={c.id}>{c.label}</button>
         ))}
       </div>
       <p class="nojs">Everything is below, newest first.</p>
@@ -60,8 +60,8 @@ const choices = DESK_CHOICES.map((c) => ({ ...c, rows: c.rows ?? filled[c.id] ??
   </section>
 
   <div class="wrap" id="desk-parts">
-    {choices.map((c, i) => (
-      <section class="part" id={c.id} data-part={c.id} data-on={i === 0 ? '' : undefined} aria-labelledby={`${c.id}-h`}>
+    {choices.map((c) => (
+      <section class="part" id={c.id} data-part={c.id} aria-labelledby={`${c.id}-h`}>
         <h2 id={`${c.id}-h`} class="section-title">{c.heading}</h2>
         {c.intro && <p class="lede" set:html={linkify(c.intro)} />}
         <Rows rows={c.rows} />

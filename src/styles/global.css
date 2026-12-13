@@ -110,9 +110,9 @@
    the buttons stay on one line and scroll sideways. */
 .choices { display: none; position: relative; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 4px 20px; }
 .choices::-webkit-scrollbar { display: none; }
-.js .choices { display: flex; }
-.js .nojs { display: none; }
-.js [data-part]:not([data-on]) { display: none; }
+.js:not(.no-switch) .choices { display: flex; }
+.js:not(.no-switch) .nojs { display: none; }
+.js:not(.no-switch) [data-part]:not([data-on]) { display: none; }
 .choices .band-pill { position: relative; z-index: 1; }
 /* Once measured, one dark pill slides between the buttons instead of each
    pressed button filling itself. */
@@ -121,8 +121,20 @@
 .choices .mark.still { transition: none; }
 .choices.has-mark .mark { display: block; }
 .choices.has-mark .band-pill[aria-pressed="true"] { background: transparent; }
-@media (prefers-reduced-motion: reduce) { .choices .mark, .band-pill { transition: none; } }
-@media (min-width: 760px) { .choices { margin: 0; padding: 4px 0; flex-wrap: wrap; } }
+/* "More this way" arrows at the ends of a row that scrolls (added by the
+   script). Each sits on a solid strip of the band, so the buttons slide under
+   it, and shows only while there is more to see on its side. */
+.choices-frame { position: relative; min-width: 0; }
+.more { position: absolute; top: 0; bottom: 0; z-index: 2; display: flex; align-items: center; width: 60px; padding: 0 6px; border: 0;
+  background: var(--band); color: var(--band-ink); cursor: pointer; opacity: 0; visibility: hidden;
+  transition: opacity 150ms cubic-bezier(0.2, 0, 0, 1), visibility 150ms; }
+.more.on { opacity: 1; visibility: visible; }
+.more-start { left: -20px; justify-content: flex-start; }
+.more-end { right: -20px; justify-content: flex-end; }
+.more svg { box-sizing: content-box; padding: 9px; border: 2px solid var(--band-ink); border-radius: 50%; background: var(--band); }
+.more:hover svg { background: color-mix(in srgb, var(--band-ink) 12%, var(--band)); }
+@media (prefers-reduced-motion: reduce) { .choices .mark, .band-pill, .more { transition: none; } }
+@media (min-width: 760px) { .choices { margin: 0; padding: 4px 0; flex-wrap: wrap; } .more { display: none; } }
 
 /* Pills: radio choices drawn as rounded buttons (reading settings).
    Markup: <label class="pill"><input type="radio" ...><span>Label</span></label> */

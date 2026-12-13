@@ -80,6 +80,8 @@ const years = [...new Set(rows.map((r) => rowDate(r).getUTCFullYear()))];
   .len { margin: 4px 0 0; }
   .range time { white-space: nowrap; }
   .parts { margin: 10px 0 0; padding-left: 1.4em; list-style: decimal; }
-  .parts li { margin: 10px 0; line-height: 1.5; }
+  /* Each part is a full 44px target: the link fills its row's padding. */
+  .parts li { margin: 0; padding: 10px 0; line-height: 1.5; }
+  .parts a { display: inline-block; padding: 10px 0; margin: -10px 0; }
   .parts .len { margin-left: 6px; }
 </style>

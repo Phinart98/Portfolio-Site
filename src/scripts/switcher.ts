@@ -1,5 +1,6 @@
 // The pill switchers: "What brings you here?" on the home page and the
-// project picker on /projects. One choice is always made.
+// project picker on /projects. The home page opens with nothing chosen, so
+// the visitor picks. /projects opens on its first project.
 //
 // Markup (see the two pages):
 //   <section class="band" data-switcher="parts-id" [data-hash]>
@@ -8,15 +9,21 @@
 //     <p aria-live="polite" class="sr-only-text"></p>
 //   <div id="parts-id"> ... <section id="work" data-part="work" data-on> ...
 //
-// The default choice is marked in the HTML (aria-pressed="true" on its button,
-// data-on on its part), so the first paint is already right. global.css hides
-// parts without data-on only once the head script has set .js, so without JS
-// every part shows and the buttons are hidden.
+// A default choice, if there is one, is marked in the HTML (aria-pressed="true"
+// on its button, data-on on its part), so the first paint is already right.
+// global.css hides parts without data-on only once the head script has set
+// .js, so without JS every part shows and the buttons are hidden.
+//
+// On phones the buttons sit on one line that scrolls sideways. A round arrow
+// at either edge shows while there are more buttons that way, and tapping it
+// scrolls to them.
 //
 // Motion (two beats, see ~/.claude/guides/motion-and-animation.md):
 //   1. the dark pill slides to the chosen button (250ms, CSS transition);
 //   2. the old part fades out (150ms, ease-in), then the new one fades in and
 //      rises 12px (260ms, ease-out). About 410ms in all.
+// The very first choice has nothing to slide from or fade out: the pill
+// appears on its button and the part rises in.
 // Nothing moves on page load, and with reduced motion the change is instant.
 
 const EASE_OUT = 'cubic-bezier(0.2, 0, 0, 1)';
@@ -31,7 +38,7 @@ function initSwitcher(band: HTMLElement) {
   const parts = [...scope.querySelectorAll<HTMLElement>('[data-part]')];
   const live = band.querySelector<HTMLElement>('[aria-live]');
   const useHash = band.hasAttribute('data-hash');
-  let current = buttons.find((b) => b.getAttribute('aria-pressed') === 'true') ?? buttons[0];
+  let current = buttons.find((b) => b.getAttribute('aria-pressed') === 'true');
   let running: Animation[] = [];
   let turn = 0;
 
@@ -46,19 +53,23 @@ function initSwitcher(band: HTMLElement) {
   let bandH = 0;
   const place = (slide: boolean) => {
     // Read everything first, then write, so this costs one layout.
-    const { offsetWidth: w, offsetHeight: h, offsetLeft: x, offsetTop: y } = current;
     const bh = band.offsetHeight;
-    mark.classList.toggle('still', !slide || reduce.matches);
+    if (bh !== bandH) scope.style.setProperty('--band-h', `${(bandH = bh)}px`);
+    if (!current) return;
+    const { offsetWidth: w, offsetHeight: h, offsetLeft: x, offsetTop: y } = current;
+    // Nothing to slide from until the mark has been shown once.
+    const shown = group.classList.contains('has-mark');
+    mark.classList.toggle('still', !slide || !shown || reduce.matches);
     mark.style.width = `${w}px`;
     mark.style.height = `${h}px`;
     mark.style.transform = `translate(${x}px, ${y}px)`;
-    // The band's height too, so a part scrolled to sits just below it.
-    if (bh !== bandH) scope.style.setProperty('--band-h', `${(bandH = bh)}px`);
+    group.classList.add('has-mark');
   };
 
   // On phones the buttons scroll sideways: keep the chosen one in view.
   const reveal = (smooth: boolean) => {
-    const pad = 20;
+    if (!current) return;
+    const pad = 64; // clear of the arrow strips at the edges
     const left = current.offsetLeft - pad;
     const right = current.offsetLeft + current.offsetWidth + pad;
     const behavior = smooth && !reduce.matches ? 'smooth' : 'auto';
@@ -118,6 +129,35 @@ function initSwitcher(band: HTMLElement) {
     if (b !== current) choose(b, true);
   }));
 
+  // The "more this way" arrows. They sit in a frame around the row, outside
+  // the part that scrolls, so they stay at the edges. They only help with
+  // pointing and tapping: the keyboard already scrolls each button into view
+  // as it gets focus, so they are left out of the tab order and screen
+  // readers, which read every button anyway.
+  const frame = document.createElement('div');
+  frame.className = 'choices-frame';
+  group.before(frame);
+  frame.append(group);
+  const arrows = ([-1, 1] as const).map((dir) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `more ${dir < 0 ? 'more-start' : 'more-end'}`;
+    b.tabIndex = -1;
+    b.setAttribute('aria-hidden', 'true');
+    b.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="${dir < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg>`;
+    b.addEventListener('click', () => group.scrollBy({
+      left: dir * group.clientWidth * 0.7,
+      behavior: reduce.matches ? 'auto' : 'smooth',
+    }));
+    frame.append(b);
+    return b;
+  });
+  const edges = () => {
+    const { scrollLeft: x, scrollWidth: sw, clientWidth: cw } = group;
+    arrows[0].classList.toggle('on', x > 1);
+    arrows[1].classList.toggle('on', x + cw < sw - 1);
+  };
+
   // A link like /#talks opens with that choice made, without animating, and
   // so does changing the hash on the page (the back button, a typed address).
   const fromHash = () => {
@@ -131,11 +171,20 @@ function initSwitcher(band: HTMLElement) {
   fromHash();
   window.addEventListener('hashchange', fromHash);
 
+  let queued = false;
+  group.addEventListener('scroll', () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; edges(); });
+  }, { passive: true });
+
   place(false);
-  group.classList.add('has-mark');
+  edges();
+  // Tells the head script in Base.astro that this switcher started.
+  band.dataset.ready = '';
   // Re-measure when the buttons change size: the font arriving, the window
   // resizing, or the buttons wrapping onto a second line.
-  const ro = new ResizeObserver(() => place(false));
+  const ro = new ResizeObserver(() => { place(false); edges(); });
   ro.observe(group);
   buttons.forEach((b) => ro.observe(b));
 }

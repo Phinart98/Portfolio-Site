@@ -1,6 +1,6 @@
 // The choices under "What brings you here?" on the home page, in the order
-// the buttons appear. The first is chosen when the page opens, and picking
-// another shows only its section (src/scripts/switcher.ts).
+// the buttons appear. None is chosen when the page opens, and picking one
+// shows only its section (src/scripts/switcher.ts).
 //
 // To add a choice (books I'm reading, podcasts, articles...), add an entry
 // with its own `rows`. The three below get their rows from elsewhere

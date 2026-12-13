@@ -49,6 +49,11 @@ const ogImage = new URL(image, SITE.url).href;
       (() => {
         const root = document.documentElement;
         root.classList.add('js');
+        // Module scripts have run (or failed) by DOMContentLoaded. If a pill
+        // switcher didn't start, show its page as it is without JS.
+        addEventListener('DOMContentLoaded', () => {
+          if (document.querySelector('[data-switcher]:not([data-ready])')) root.classList.add('no-switch');
+        });
         const dark = matchMedia('(prefers-color-scheme: dark)');
         const saved = () => { try { return localStorage.getItem('theme'); } catch { return null; } };
         const apply = (t) => {
