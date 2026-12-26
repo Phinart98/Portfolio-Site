@@ -6,7 +6,7 @@ export const SITE = {
   description:
     'Philip Narteh is a software engineer who works on telecom systems and contributes to open source, with a focus on software that is impactful, inclusive and accessible.',
   url: 'https://www.philipnarteh.me',
-  email: 'phinart98@gmail.com',
+  email: 'hello@philipnarteh.me',
   gaId: 'G-BCZF1LTT3V',
   SHOW_PROJECTS,
 };
