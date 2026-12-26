@@ -8,7 +8,7 @@
 
 ## Architecture
 - **Tech Stack**: Astro 5 (static output), TypeScript, Tailwind CSS 4 via `@tailwindcss/vite`, Astro content collections for markdown
-- **Hosting**: Vercel. `vercel.json` sets `cleanUrls` and `trailingSlash: false`, and Astro builds with `build.format: 'file'`, so URLs match the old Nuxt site exactly. Never change these without checking that every live URL still resolves.
+- **Hosting**: Vercel. DNS is on Cloudflare (email routing for hello@), with the Vercel records kept as DNS only. `vercel.json` sets `cleanUrls` and `trailingSlash: false`, and Astro builds with `build.format: 'file'`, so URLs match the old Nuxt site exactly. Never change these without checking that every live URL still resolves.
 - **Key Directories**:
   - `src/pages/` (routes), `src/layouts/` (`Base.astro`), `src/components/` (Astro components)
   - `src/content/blog/` and `src/content/talks/` (markdown, schema in `src/content.config.ts`)
