@@ -20,7 +20,7 @@ const projects = PROJECTS.map((p) => ({ ...p, id: slug(p.name) }));
        with the buttons in the band (src/scripts/switcher.ts, as on the home
        page). Without JS they're all shown, one after another. -->
   <div class="pick" data-switcher="project-parts" data-hash>
-    <PageBand title="Projects" intro="Things I've built in my own time, from a weekly satellite map of Ghana's gold belt to a couple of games.">
+    <PageBand title="Projects" intro="Things I've built in my own time, from a weekly satellite map of Ghana's gold belt to a daily word puzzle.">
       <div class="choices" role="group" aria-label="Choose a project">
         {projects.map((p, i) => (
           <button type="button" class="band-pill" data-show={p.id} data-announce={`Showing ${p.name}.`} aria-pressed={String(i === 0)} aria-controls={p.id}>{p.name}</button>

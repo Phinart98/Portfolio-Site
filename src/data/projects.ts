@@ -8,8 +8,6 @@ import galamseyLight from '../assets/img/projects/galamsey-light.png';
 import galamseyDark from '../assets/img/projects/galamsey-dark.png';
 import unshredLight from '../assets/img/projects/unshred-light.png';
 import unshredDark from '../assets/img/projects/unshred-dark.png';
-import chanceLight from '../assets/img/projects/chance-light.png';
-import chanceDark from '../assets/img/projects/chance-dark.png';
 
 export type Project = {
   name: string;
@@ -41,15 +39,6 @@ export const PROJECTS: Project[] = [
     detail: 'Each day a line from classic literature is cut into pieces, and you swap them until it reads again, then learn who wrote it. All 365 quotes were checked against their Project Gutenberg texts, and there are no accounts or cookies.',
     shots: { light: unshredLight, dark: unshredDark },
     alt: "An Unshred puzzle part-way through, with shredded strips of a quote and the day's clue beside them.",
-  },
-  {
-    name: 'Play with Chance',
-    url: 'https://pwc-preview.pages.dev',
-    status: 'Preview, launching January 2027',
-    summary: 'Free browser games that teach probability by letting you guess first.',
-    detail: 'You make a guess, then watch the maths play out, from the Monty Hall problem to the birthday paradox to how many shuffles it takes to mix a deck. It will be open source when it launches.',
-    shots: { light: chanceLight, dark: chanceDark },
-    alt: 'The Play with Chance home page, asking whether your gut is right about chance, beside small pictures of five games.',
   },
 ];
 
