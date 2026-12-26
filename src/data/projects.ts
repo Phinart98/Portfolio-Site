@@ -33,8 +33,8 @@ export const PROJECTS: Project[] = [
   },
   {
     name: 'Unshred',
-    url: 'https://unshred.phinart98.workers.dev',
-    status: 'Preview',
+    url: 'https://playunshred.com',
+    status: 'Live',
     summary: 'A daily puzzle where a famous line goes through a shredder and you put it back together.',
     detail: 'Each day a line from classic literature is cut into pieces, and you swap them until it reads again, then learn who wrote it. All 365 quotes were checked against their Project Gutenberg texts, and there are no accounts or cookies.',
     shots: { light: unshredLight, dark: unshredDark },
